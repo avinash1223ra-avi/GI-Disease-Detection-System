@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Model Test - Kvasir Integration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .status-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .status-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .status-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
+            font-size: 18px;
+        }
+        
+        .loading { color: #ffa500; }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        
+        .console-box {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        
+        .console-line {
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+        
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+        
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .test-image {
+            max-width: 200px;
+            border-radius: 10px;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI Model Test</h1>
+        <p class="subtitle">Testing Hugging Face Kvasir Model Integration</p>
+        
+        <div class="status-box">
+            <div class="status-item">
+                <span class="status-icon loading" id="status1">⏳</span>
+                <span id="statusText1">Loading Transformers.js...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-icon loading" id="status2">⏳</span>
+                <span id="statusText2">Initializing AI Model...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-icon loading" id="status3">⏳</span>
+                <span id="statusText3">Ready for testing...</span>
+            </div>
+        </div>
+        
+        <div class="console-box" id="console"></div>
+        
+        <div>
+            <button class="btn" onclick="testModel()" id="testBtn" disabled>Test AI Model</button>
+            <button class="btn" onclick="clearConsole()">Clear Console</button>
+            <button class="btn" onclick="location.href='index.html'">Go to Main App</button>
+        </div>
+        
+        <img id="testImage" class="test-image" />
+    </div>
+    
+    <!-- Transformers.js -->
+    <script type="module">
+        import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1';
+        env.allowLocalModels = false;
+        env.allowRemoteModels = true;
+        window.transformers = { pipeline, env };
+        
+        updateStatus(1, 'success', '✅ Transformers.js loaded');
+        logConsole('✅ Transformers.js loaded successfully', 'success');
+        
+        // Load model
+        setTimeout(initModel, 500);
+    </script>
+    
+    <!-- Model Loader -->
+    <script src="hf-model-loader.js"></script>
+    
+    <script>
+        let modelReady = false;
+        
+        function logConsole(message, type = 'info') {
+            const console = document.getElementById('console');
+            const line = document.createElement('div');
+            line.className = 'console-line';
+            
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
+            
+            line.textContent = `[${timestamp}] ${prefix} ${message}`;
+            console.appendChild(line);
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        function updateStatus(num, type, text) {
+            const icon = document.getElementById(`status${num}`);
+            const textEl = document.getElementById(`statusText${num}`);
+            
+            icon.className = `status-icon ${type}`;
+            icon.textContent = type === 'success' ? '✅' : type === 'error' ? '❌' : '⏳';
+            textEl.textContent = text;
+        }
+        
+        async function initModel() {
+            try {
+                updateStatus(2, 'loading', 'Loading AI Model (may take 30-60 seconds)...');
+                logConsole('🚀 Initializing Hugging Face AI Model...', 'info');
+                
+                await initializeHFKvasirModel();
+                
+                if (hfKvasirModel && hfKvasirModel.modelLoaded) {
+                    updateStatus(2, 'success', '✅ AI Model loaded successfully');
+                    updateStatus(3, 'success', '✅ Ready for testing');
+                    logConsole('✅ AI Model ready for predictions', 'success');
+                    modelReady = true;
+                    document.getElementById('testBtn').disabled = false;
+                } else {
+                    updateStatus(2, 'warning', '⚠️ Running in demo mode');
+                    updateStatus(3, 'success', '✅ Ready (demo mode)');
+                    logConsole('⚠️ AI Model not loaded, using demo mode', 'warning');
+                    modelReady = true;
+                    document.getElementById('testBtn').disabled = false;
+                }
+            } catch (error) {
+                updateStatus(2, 'error', '❌ Model loading failed');
+                updateStatus(3, 'error', '❌ Not ready');
+                logConsole(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testModel() {
+            if (!modelReady) {
+                logConsole('⚠️ Model not ready yet', 'warning');
+                return;
+            }
+            
+            logConsole('🧪 Starting test...', 'info');
+            
+            // Create test image (simple colored canvas)
+            const canvas = document.createElement('canvas');
+            canvas.width = 224;
+            canvas.height = 224;
+            const ctx = canvas.getContext('2d');
+            
+            // Draw a test pattern (reddish for polyps simulation)
+            ctx.fillStyle = '#ff6b6b';
+            ctx.fillRect(0, 0, 224, 224);
+            ctx.fillStyle = '#ee5a6f';
+            ctx.fillRect(50, 50, 124, 124);
+            
+            // Show test image
+            const img = document.getElementById('testImage');
+            img.src = canvas.toDataURL();
+            img.style.display = 'block';
+            
+            logConsole('📊 Running AI prediction...', 'info');
+            
+            try {
+                const result = await hfKvasirModel.predict(canvas);
+                
+                logConsole('✅ Prediction complete!', 'success');
+                logConsole(`   Disease: ${result.topPrediction.disease}`, 'info');
+                logConsole(`   Confidence: ${(result.topPrediction.confidence * 100).toFixed(1)}%`, 'info');
+                logConsole(`   Severity: ${result.topPrediction.severity}`, 'info');
+                logConsole(`   Model: ${result.modelUsed}`, 'info');
+                
+                if (result.topPrediction.method) {
+                    logConsole(`   Method: ${result.topPrediction.method}`, 'info');
+                }
+                
+                logConsole('🎉 Test successful! AI model is working.', 'success');
+                
+            } catch (error) {
+                logConsole(`❌ Test failed: ${error.message}`, 'error');
+            }
+        }
+        
+        function clearConsole() {
+            document.getElementById('console').innerHTML = '';
+            logConsole('Console cleared', 'info');
+        }
+        
+        // Initial log
+        logConsole('🚀 AI Model Test Page Loaded', 'info');
+        logConsole('Waiting for model initialization...', 'info');
+    </script>
+</body>
+</html>

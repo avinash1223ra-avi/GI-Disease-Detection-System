@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GI Disease Detection System</title>
+    <link rel="stylesheet" href="styles.css?v=4.1">
+    <link rel="stylesheet" href="profile-help-styles.css?v=3.0">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="page active">
+        <!-- Top Navigation for Login Page -->
+        <div class="login-nav">
+            <div class="login-nav-content">
+                <div class="nav-logo">
+                    <i class="fas fa-stethoscope"></i>
+                    <span>GI Diagnosis</span>
+                </div>
+                <div class="nav-auth-buttons">
+                    <button class="btn-nav-login active" onclick="showUserLogin()">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login
+                    </button>
+                    <button class="btn-nav-signup" onclick="showSignupModal()">
+                        <i class="fas fa-user-plus"></i>
+                        Sign Up
+                    </button>
+                    <button class="btn-nav-admin" onclick="showAdminLogin()">
+                        <i class="fas fa-user-shield"></i>
+                        Admin
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="login-container" id="userLoginContainer">
+            <div class="login-header">
+                <div class="logo">
+                    <i class="fas fa-stethoscope"></i>
+                </div>
+                <h1>GI Disease Detection System</h1>
+                <p>AI-powered diagnostic platform for gastrointestinal disease detection</p>
+            </div>
+            
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required placeholder="Enter your email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-input">
+                        <input type="password" id="password" name="password" required placeholder="Enter your password">
+                        <button type="button" class="toggle-password" onclick="togglePassword()">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="role">Role</label>
+                    <select id="role" name="role">
+                        <option value="doctor">Doctor</option>
+                        <option value="admin">Admin</option>
+                        <option value="technician">Technician</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-primary" id="loginBtn">
+                    <span class="btn-text">Sign In</span>
+                    <div class="spinner hidden"></div>
+                </button>
+                
+                <div class="account-info" id="accountInfo" style="margin-top: 15px; padding: 12px; background: #e8f5e9; border-radius: 8px; display: none;">
+                    <div style="display: flex; align-items: center; gap: 8px; color: #2e7d32; font-size: 14px;">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="accountInfoText"></span>
+                    </div>
+                </div>
+                
+                <div class="demo-credentials">
+                    <strong>Demo Credentials:</strong><br>
+                    Email: doctor@gidiagnosis.com<br>
+                    Password: doctor123<br>
+                    <button type="button" onclick="autofillDoctorCredentials()" style="margin-top: 10px; padding: 8px 16px; background: #4A9B8E; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                        <i class="fas fa-magic"></i> Auto-fill Doctor Login
+                    </button>
+                    <br><br>
+                    <strong>Having trouble logging in?</strong><br>
+                    <a href="debug_login.html" target="_blank" style="color: #4A9B8E; text-decoration: none; font-weight: 600;">
+                        <i class="fas fa-tools"></i> Open Debug Tool
+                    </a>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Admin Login Container -->
+        <div class="login-container hidden" id="adminLoginContainer">
+            <div class="login-header">
+                <div class="logo admin-logo">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <h1>Admin Portal</h1>
+                <p>Secure administrative access to GI Disease Detection System</p>
+            </div>
+            
+            <form id="adminLoginForm" class="login-form">
+                <div class="form-group">
+                    <label for="adminEmail">Admin Username</label>
+                    <input type="text" id="adminEmail" name="adminEmail" required placeholder="Enter admin username">
+                </div>
+                
+                <div class="form-group">
+                    <label for="adminPassword">Admin Password</label>
+                    <div class="password-input">
+                        <input type="password" id="adminPassword" name="adminPassword" required placeholder="Enter admin password">
+                        <button type="button" class="toggle-password" onclick="toggleAdminPassword()">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-primary" id="adminLoginBtn">
+                    <span class="btn-text">Admin Sign In</span>
+                    <div class="spinner hidden"></div>
+                </button>
+                
+                <button type="button" class="btn-link" onclick="showUserLogin()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to User Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="page">
+        <!-- Top Navigation Bar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-stethoscope"></i>
+                <span>GI Diagnosis</span>
+            </div>
+            
+            <div class="nav-spacer"></div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="home">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="#" class="nav-item" data-page="dashboard">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-page="upload">
+                    <i class="fas fa-upload"></i>
+                    <span>Upload</span>
+                </a>
+                <a href="#" class="nav-item" data-page="detection">
+                    <i class="fas fa-search"></i>
+                    <span>Detection</span>
+                </a>
+                <a href="#" class="nav-item" data-page="reports">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="#" class="nav-item admin-only" data-page="admin">
+                    <i class="fas fa-cog"></i>
+                    <span>Admin</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="auth-buttons">
+                    <button class="btn-login" onclick="showLoginPage()">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login
+                    </button>
+                    <button class="btn-signup" onclick="showSignupModal()">
+                        <i class="fas fa-user-plus"></i>
+                        Sign Up
+                    </button>
+                </div>
+                <div class="user-info" style="display: none;">
+                    <div class="user-profile-dropdown">
+                        <button class="user-profile-btn" onclick="toggleUserDropdown()">
+                            <div class="user-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="user-details">
+                                <div class="user-name" id="userName">Admin User</div>
+                                <div class="user-role" id="userRole">admin</div>
+                            </div>
+                            <i class="fas fa-chevron-down dropdown-icon"></i>
+                        </button>
+                        
+                        <div class="user-dropdown-menu" id="userDropdownMenu">
+                            <div class="dropdown-header">
+                                <div class="dropdown-user-info">
+                                    <div class="dropdown-avatar">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <div class="dropdown-name" id="dropdownUserName">Admin User</div>
+                                        <div class="dropdown-email" id="dropdownUserEmail">admin@gidiagnosis.com</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="dropdown-divider"></div>
+                            
+                            <a href="#" class="dropdown-item" onclick="showPage('home'); closeUserDropdown();">
+                                <i class="fas fa-home"></i>
+                                <span>Home</span>
+                            </a>
+                            
+                            <a href="#" class="dropdown-item" onclick="showPage('dashboard'); closeUserDropdown();">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Dashboard</span>
+                            </a>
+                            
+                            <a href="#" class="dropdown-item" onclick="showPage('upload'); closeUserDropdown();">
+                                <i class="fas fa-upload"></i>
+                                <span>Upload</span>
+                            </a>
+                            
+                            <a href="#" class="dropdown-item" onclick="showPage('detection'); closeUserDropdown();">
+                                <i class="fas fa-search"></i>
+                                <span>Detection</span>
+                            </a>
+                            
+                            <a href="#" class="dropdown-item" onclick="showPage('reports'); closeUserDropdown();">
+                                <i class="fas fa-file-alt"></i>
+                                <span>Reports</span>
+                            </a>
+                            
+                            <a href="#" class="dropdown-item admin-only-dropdown" onclick="showPage('admin'); closeUserDropdown();">
+                                <i class="fas fa-cog"></i>
+                                <span>Admin Panel</span>
+                            </a>
+                            
+                            <div class="dropdown-divider"></div>
+                            
+                            <a href="#" class="dropdown-item" onclick="showPage('profile'); closeUserDropdown();">
+                                <i class="fas fa-user-cog"></i>
+                                <span>Profile Settings</span>
+                            </a>
+                            
+                            <a href="#" class="dropdown-item" onclick="showPage('help'); closeUserDropdown();">
+                                <i class="fas fa-question-circle"></i>
+                                <span>Help Center</span>
+                            </a>
+                            
+                            <div class="dropdown-divider"></div>
+                            
+                            <a href="#" class="dropdown-item logout-item" onclick="logout(); closeUserDropdown();">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Logout</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="header">
+                <h1 id="pageTitle">Dashboard</h1>
+            </header>
+            
+            <main class="content">
+                <!-- Home Page -->
+                <div id="homePage" class="content-page active">
+                    <div class="home-hero">
+                        <div class="hero-content">
+                            <div class="hero-badge">
+                                <i class="fas fa-microscope"></i>
+                                <span>AI-Powered Medical Diagnostics</span>
+                            </div>
+                            <h1 class="hero-title">GI Disease Detection System</h1>
+                            <p class="hero-subtitle">
+                                Advanced artificial intelligence platform for accurate detection and analysis of 
+                                gastrointestinal diseases using YOLOv8m and explainable AI technology.
+                            </p>
+                            <div class="hero-actions">
+                                <button class="btn-hero-primary" onclick="showPage('upload')">
+                                    <i class="fas fa-upload"></i>
+                                    Start New Analysis
+                                </button>
+                                <button class="btn-hero-secondary" onclick="showPage('dashboard')">
+                                    <i class="fas fa-chart-line"></i>
+                                    View Dashboard
+                                </button>
+                            </div>
+                        </div>
+                        <div class="hero-image">
+                            <div class="hero-visual">
+                                <div class="visual-circle circle-1"></div>
+                                <div class="visual-circle circle-2"></div>
+                                <div class="visual-circle circle-3"></div>
+                                <div class="visual-icon">
+                                    <i class="fas fa-stethoscope"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="home-features">
+                        <h2 class="section-title">Key Features</h2>
+                        <div class="features-grid">
+                            <div class="feature-card">
+                                <div class="feature-icon blue">
+                                    <i class="fas fa-brain"></i>
+                                </div>
+                                <h3>AI-Powered Detection</h3>
+                                <p>Advanced YOLOv8m model trained on Kvasir and Hyper-Kvasir datasets for accurate disease classification</p>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <div class="feature-icon green">
+                                    <i class="fas fa-eye"></i>
+                                </div>
+                                <h3>Explainable AI</h3>
+                                <p>Grad-CAM visualization provides transparent insights into AI decision-making for clinical trust</p>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <div class="feature-icon orange">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <h3>Severity Scoring</h3>
+                                <p>Automated severity assessment helps prioritize cases and guide treatment decisions</p>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <div class="feature-icon red">
+                                    <i class="fas fa-file-medical"></i>
+                                </div>
+                                <h3>Automated Reports</h3>
+                                <p>Generate comprehensive PDF reports with findings, confidence scores, and recommendations</p>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <div class="feature-icon teal">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <h3>Secure & Compliant</h3>
+                                <p>Role-based access control and audit logs ensure data security and regulatory compliance</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="home-diseases">
+                        <h2 class="section-title">Detectable Conditions</h2>
+                        <div class="diseases-grid">
+                            <div class="disease-card">
+                                <div class="disease-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <h4>Normal Tissue</h4>
+                                <p>Healthy gastrointestinal tissue with no abnormalities detected</p>
+                            </div>
+                            
+                            <div class="disease-card">
+                                <div class="disease-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <h4>Polyps</h4>
+                                <p>Abnormal tissue growths in the colon that may require removal</p>
+                            </div>
+                            
+                            <div class="disease-card">
+                                <div class="disease-icon">
+                                    <i class="fas fa-fire"></i>
+                                </div>
+                                <h4>Ulcerative Colitis</h4>
+                                <p>Chronic inflammatory bowel disease affecting the colon lining</p>
+                            </div>
+                            
+                            <div class="disease-card">
+                                <div class="disease-icon">
+                                    <i class="fas fa-heartbeat"></i>
+                                </div>
+                                <h4>Esophagitis</h4>
+                                <p>Inflammation of the esophagus causing discomfort and complications</p>
+                            </div>
+                            
+                            <div class="disease-card">
+                                <div class="disease-icon">
+                                    <i class="fas fa-circle"></i>
+                                </div>
+                                <h4>Hemorrhoids</h4>
+                                <p>Swollen veins in the rectum or anus requiring medical attention</p>
+                            </div>
+                            
+                            <div class="disease-card">
+                                <div class="disease-icon">
+                                    <i class="fas fa-virus"></i>
+                                </div>
+                                <h4>Crohn's Disease</h4>
+                                <p>Chronic inflammatory condition affecting the digestive tract</p>
+                            </div>
+                            
+                            <div class="disease-card">
+                                <div class="disease-icon">
+                                    <i class="fas fa-bacteria"></i>
+                                </div>
+                                <h4>Barrett's Esophagus</h4>
+                                <p>Precancerous condition where esophageal lining changes due to acid reflux</p>
+                            </div>
+                            
+                            <div class="disease-card">
+                                <div class="disease-icon">
+                                    <i class="fas fa-disease"></i>
+                                </div>
+                                <h4>Gastric Ulcers</h4>
+                                <p>Open sores in the stomach lining causing pain and complications</p>
+                            </div>
+                            
+                            <div class="disease-card">
+                                <div class="disease-icon">
+                                    <i class="fas fa-lungs"></i>
+                                </div>
+                                <h4>Diverticulosis</h4>
+                                <p>Small pouches forming in the colon wall requiring monitoring</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="home-stats">
+                        <div class="stats-container">
+                            <div class="stat-item">
+                                <div class="stat-number" id="homeSystemAccuracy">92.4%</div>
+                                <div class="stat-label">System Accuracy</div>
+                            </div>
+                            <div class="stat-divider"></div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="homeScansAnalyzed">156+</div>
+                                <div class="stat-label">Scans Analyzed</div>
+                            </div>
+                            <div class="stat-divider"></div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="homeAvgProcessing">&lt;3s</div>
+                                <div class="stat-label">Average Processing</div>
+                            </div>
+                            <div class="stat-divider"></div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="homeDiseaseCategories">9</div>
+                                <div class="stat-label">Disease Categories</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="home-workflow">
+                        <h2 class="section-title">How It Works</h2>
+                        <div class="workflow-steps">
+                            <div class="workflow-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h3>Upload Medical Images</h3>
+                                    <p>Upload endoscopic images or videos through our secure platform</p>
+                                </div>
+                            </div>
+                            
+                            <div class="workflow-arrow">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                            
+                            <div class="workflow-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h3>AI Analysis</h3>
+                                    <p>YOLOv8m model processes and detects potential abnormalities</p>
+                                </div>
+                            </div>
+                            
+                            <div class="workflow-arrow">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                            
+                            <div class="workflow-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h3>Review Results</h3>
+                                    <p>View confidence scores, severity levels, and explainable AI heatmaps</p>
+                                </div>
+                            </div>
+                            
+                            <div class="workflow-arrow">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                            
+                            <div class="workflow-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h3>Generate Report</h3>
+                                    <p>Download comprehensive PDF reports for clinical documentation</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="home-cta">
+                        <div class="cta-content">
+                            <h2>Ready to Get Started?</h2>
+                            <p>Begin analyzing medical images with our AI-powered diagnostic system</p>
+                            <button class="btn-cta" onclick="showPage('upload')">
+                                <i class="fas fa-rocket"></i>
+                                Start Your First Analysis
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dashboard Page -->
+                <div id="dashboardPage" class="content-page">
+                    <div class="welcome-banner">
+                        <h2>Welcome to GI Disease Detection System</h2>
+                        <p>AI-powered diagnostic platform for gastrointestinal disease detection and analysis.</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon blue">
+                                <i class="fas fa-images"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-label">Total Scans</div>
+                                <div class="stat-value" id="totalScansValue">0</div>
+                                <div class="stat-change positive" id="totalScansChange">+0%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon green">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-label">Predictions Made</div>
+                                <div class="stat-value" id="predictionsMadeValue">0</div>
+                                <div class="stat-change positive" id="predictionsMadeChange">+0%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon purple">
+                                <i class="fas fa-bullseye"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-label">System Accuracy</div>
+                                <div class="stat-value" id="systemAccuracyValue">0%</div>
+                                <div class="stat-change positive" id="systemAccuracyChange">+0%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon orange">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-label">Active Users</div>
+                                <div class="stat-value" id="activeUsersValue">0</div>
+                                <div class="stat-change positive" id="activeUsersChange">+0%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="quick-actions-section">
+                        <h3 class="section-heading">Quick Actions</h3>
+                        <div class="quick-actions-grid">
+                            <div class="quick-action-card" onclick="showPage('upload')">
+                                <div class="quick-action-icon blue">
+                                    <i class="fas fa-upload"></i>
+                                </div>
+                                <h4>Upload New Scan</h4>
+                                <p>Start analyzing medical images</p>
+                            </div>
+                            
+                            <div class="quick-action-card" onclick="showPage('detection')">
+                                <div class="quick-action-icon green">
+                                    <i class="fas fa-microscope"></i>
+                                </div>
+                                <h4>View Analysis</h4>
+                                <p>Check detection results</p>
+                            </div>
+                            
+                            <div class="quick-action-card" onclick="showPage('reports')">
+                                <div class="quick-action-icon purple">
+                                    <i class="fas fa-file-medical"></i>
+                                </div>
+                                <h4>Generate Report</h4>
+                                <p>Create PDF documentation</p>
+                            </div>
+                            
+                            <div class="quick-action-card" onclick="showPage('help')">
+                                <div class="quick-action-icon orange">
+                                    <i class="fas fa-question-circle"></i>
+                                </div>
+                                <h4>Help & Support</h4>
+                                <p>Get assistance</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <!-- Recent Activity -->
+                        <div class="activity-card">
+                            <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                            <div class="activity-list" id="recentActivityList">
+                                <!-- Activity items will be loaded dynamically -->
+                                <div class="activity-item">
+                                    <div class="activity-icon">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    </div>
+                                    <div class="activity-details">
+                                        <div class="activity-title">Loading activities...</div>
+                                        <div class="activity-time">Please wait</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Scanned Disease Statistics -->
+                        <div class="disease-stats-card">
+                            <h3><i class="fas fa-chart-pie"></i> Scanned Disease Breakdown</h3>
+                            <p style="color: #6b7280; font-size: 0.9rem; margin-bottom: 20px;">Analysis of diseases detected from your scanned reports</p>
+                            
+                            <!-- Disease breakdown will be loaded dynamically -->
+                            <div id="scannedDiseaseBreakdown">
+                                <div style="text-align: center; padding: 40px; color: #9ca3af;">
+                                    <i class="fas fa-chart-bar" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.3;"></i>
+                                    <p>No scans available yet. Upload a scan to see disease statistics.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Page -->
+                <div id="uploadPage" class="content-page">
+                    <div class="upload-container">
+                        <div class="patient-info-card">
+                            <h3>Patient Information</h3>
+                            <form id="patientForm" class="patient-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="patientName">Patient Name *</label>
+                                        <input type="text" id="patientName" required placeholder="Enter patient name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="patientId">Patient ID</label>
+                                        <input type="text" id="patientId" readonly placeholder="Auto-generated" class="readonly-field">
+                                        <small class="field-hint">Automatically generated on form load</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="patientAge">Age *</label>
+                                        <input type="number" id="patientAge" required placeholder="Enter age" min="1" max="120" pattern="[0-9]*" inputmode="numeric">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="patientGender">Gender *</label>
+                                        <select id="patientGender" required>
+                                            <option value="">Select gender</option>
+                                            <option value="male">Male</option>
+                                            <option value="female">Female</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="patientDOB">Date of Birth</label>
+                                        <input type="date" id="patientDOB" placeholder="Select date">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="patientPhone">Phone Number</label>
+                                        <input type="tel" id="patientPhone" placeholder="Enter 10-digit phone number" pattern="[0-9]{10}" maxlength="10" inputmode="numeric">
+                                        <small class="field-hint">Enter 10 digits only</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="patientEmail">Email Address</label>
+                                        <input type="email" id="patientEmail" placeholder="Enter email address">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group full-width">
+                                        <label for="patientAddress">Address</label>
+                                        <input type="text" id="patientAddress" placeholder="Enter full address">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="patientState">State</label>
+                                        <select id="patientState">
+                                            <option value="">Select state</option>
+                                            <option value="andhra-pradesh">Andhra Pradesh</option>
+                                            <option value="arunachal-pradesh">Arunachal Pradesh</option>
+                                            <option value="assam">Assam</option>
+                                            <option value="bihar">Bihar</option>
+                                            <option value="chhattisgarh">Chhattisgarh</option>
+                                            <option value="goa">Goa</option>
+                                            <option value="gujarat">Gujarat</option>
+                                            <option value="haryana">Haryana</option>
+                                            <option value="himachal-pradesh">Himachal Pradesh</option>
+                                            <option value="jharkhand">Jharkhand</option>
+                                            <option value="karnataka">Karnataka</option>
+                                            <option value="kerala">Kerala</option>
+                                            <option value="madhya-pradesh">Madhya Pradesh</option>
+                                            <option value="maharashtra">Maharashtra</option>
+                                            <option value="manipur">Manipur</option>
+                                            <option value="meghalaya">Meghalaya</option>
+                                            <option value="mizoram">Mizoram</option>
+                                            <option value="nagaland">Nagaland</option>
+                                            <option value="odisha">Odisha</option>
+                                            <option value="punjab">Punjab</option>
+                                            <option value="rajasthan">Rajasthan</option>
+                                            <option value="sikkim">Sikkim</option>
+                                            <option value="tamil-nadu">Tamil Nadu</option>
+                                            <option value="telangana">Telangana</option>
+                                            <option value="tripura">Tripura</option>
+                                            <option value="uttar-pradesh">Uttar Pradesh</option>
+                                            <option value="uttarakhand">Uttarakhand</option>
+                                            <option value="west-bengal">West Bengal</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="patientDistrict">District</label>
+                                        <input type="text" id="patientDistrict" placeholder="Enter district name">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="referringDoctor">Referring Doctor</label>
+                                        <input type="text" id="referringDoctor" placeholder="Enter doctor name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="scanDate">Scan Date *</label>
+                                        <input type="date" id="scanDate" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group full-width">
+                                        <label for="medicalHistory">Medical History</label>
+                                        <textarea id="medicalHistory" rows="3" placeholder="Enter relevant medical history, previous conditions, medications..."></textarea>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group full-width">
+                                        <label for="symptoms">Current Symptoms</label>
+                                        <textarea id="symptoms" rows="2" placeholder="Describe current symptoms or complaints..."></textarea>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="scanType">Scan Type *</label>
+                                        <select id="scanType" required>
+                                            <option value="">Select scan type</option>
+                                            <option value="endoscopy">Endoscopy</option>
+                                            <option value="colonoscopy">Colonoscopy</option>
+                                            <option value="gastroscopy">Gastroscopy</option>
+                                            <option value="sigmoidoscopy">Sigmoidoscopy</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="priority">Priority Level</label>
+                                        <select id="priority">
+                                            <option value="routine">Routine</option>
+                                            <option value="urgent">Urgent</option>
+                                            <option value="emergency">Emergency</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group full-width">
+                                        <label for="additionalNotes">Additional Notes</label>
+                                        <textarea id="additionalNotes" rows="2" placeholder="Any additional information or special instructions..."></textarea>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div class="upload-card">
+                            <h3>Upload Medical Images/Videos</h3>
+                            <div class="dropzone" id="dropzone">
+                                <div class="dropzone-content">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <p>Drag & drop files here, or click to select files</p>
+                                    <p class="dropzone-hint">Supports: JPG, PNG, MP4, AVI, MOV (Max 5 files)</p>
+                                </div>
+                                <input type="file" id="fileInput" multiple accept=".jpg,.jpeg,.png,.mp4,.avi,.mov" hidden>
+                            </div>
+                            
+                            <div id="fileList" class="file-list hidden"></div>
+                            
+                            <button id="uploadBtn" class="btn-primary upload-btn" disabled>
+                                <i class="fas fa-upload"></i>
+                                Upload & Analyze
+                            </button>
+                        </div>
+
+                        <div class="upload-guidelines">
+                            <h4>Upload Guidelines</h4>
+                            <ul>
+                                <li>Ensure images are clear and well-lit</li>
+                                <li>Supported formats: JPG, PNG for images; MP4, AVI, MOV for videos</li>
+                                <li>Maximum file size: 100MB per file</li>
+                                <li>For best results, use high-resolution endoscopic images</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detection Page -->
+                <div id="detectionPage" class="content-page">
+                    <div class="detection-container">
+                        <!-- Scan Details Card -->
+                        <div class="scan-details-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-microscope"></i> Scan Details</h3>
+                                <span class="status-badge completed">
+                                    <i class="fas fa-check-circle"></i>
+                                    Completed
+                                </span>
+                            </div>
+                            <div class="scan-info-grid">
+                                <div class="info-item">
+                                    <label>Patient Name</label>
+                                    <span>John Doe</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Patient ID</label>
+                                    <span>PT-48472156-847</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Age</label>
+                                    <span>45 years</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Referring Doctor</label>
+                                    <span>Dr. Sarah Johnson</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Scan Type</label>
+                                    <span>Endoscopy</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Scan Date</label>
+                                    <span>2024-01-15</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Upload Date</label>
+                                    <span>2024-01-15 10:30 AM</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>File Size</label>
+                                    <span>2.4 MB</span>
+                                </div>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn-primary" onclick="startAnalysis()">
+                                    <i class="fas fa-play"></i>
+                                    Start Analysis
+                                </button>
+                                <button class="btn-secondary" onclick="generateReport()">
+                                    <i class="fas fa-download"></i>
+                                    Generate Report
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Detection Results Card -->
+                        <div class="results-card">
+                            <h3><i class="fas fa-chart-bar"></i> Detection Results</h3>
+                            <div id="detectionResultsContainer">
+                                <!-- Results will be dynamically loaded here -->
+                                <div class="result-item">
+                                    <div class="result-header">
+                                        <h4>Finding #1</h4>
+                                        <span class="severity-badge moderate" id="severityBadge">Analyzing...</span>
+                                    </div>
+                                    <div class="result-details">
+                                        <div class="detail-row">
+                                            <span class="label">Disease:</span>
+                                            <span class="value" id="diseaseName">Analyzing...</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="label">Confidence:</span>
+                                            <span class="value" id="confidenceScore">--</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="label">Severity Score:</span>
+                                            <span class="value" id="severityScore">--</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="label">Location:</span>
+                                            <span class="value" id="locationInfo">--</span>
+                                        </div>
+                                    </div>
+                                    <div class="explainability">
+                                        <button class="btn-outline" onclick="loadHeatmapVisualization()">
+                                            <i class="fas fa-eye"></i>
+                                            View Heatmap
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Grid-Based Detection Card -->
+                        <div class="results-card" style="margin-top: 20px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                <h3><i class="fas fa-th"></i> Grid-Based Analysis</h3>
+                                <button class="btn-primary" onclick="startGridAnalysis()" id="gridAnalysisBtn">
+                                    <i class="fas fa-play"></i>
+                                    Start Grid Analysis
+                                </button>
+                            </div>
+                            
+                            <div id="gridAnalysisContainer" class="hidden">
+                                <div style="background: #e3f2fd; border-left: 4px solid #2196f3; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                                    <p style="margin: 0; color: #1565c0; font-size: 0.95rem;">
+                                        <i class="fas fa-info-circle"></i>
+                                        <strong>Grid Analysis:</strong> The image is divided into 9 regions (3x3 grid) to detect localized abnormalities.
+                                    </p>
+                                </div>
+                                
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                                    <!-- Original Image -->
+                                    <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; text-align: center;">
+                                        <h4 style="margin: 0 0 10px 0; color: #333;">Original Image</h4>
+                                        <div style="background: white; border: 2px solid #e0e0e0; border-radius: 8px; padding: 10px; min-height: 300px; display: flex; align-items: center; justify-content: center;">
+                                            <canvas id="gridOriginalCanvas" style="max-width: 100%; max-height: 400px; border-radius: 4px;"></canvas>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Grid Overlay -->
+                                    <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; text-align: center;">
+                                        <h4 style="margin: 0 0 10px 0; color: #333;">3x3 Grid Division</h4>
+                                        <div style="background: white; border: 2px solid #e0e0e0; border-radius: 8px; padding: 10px; min-height: 300px; display: flex; align-items: center; justify-content: center;">
+                                            <canvas id="gridOverlayCanvas" style="max-width: 100%; max-height: 400px; border-radius: 4px; cursor: default;"></canvas>
+                                        </div>
+                                        <div style="margin-top: 10px;">
+                                            <span id="gridStatusBadge" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 15px; border-radius: 6px; font-size: 0.9rem; background: #fff3cd; color: #856404; border: 1px solid #ffc107;">
+                                                <i class="fas fa-spinner fa-spin"></i>
+                                                Analyzing grids...
+                                            </span>
+                                        </div>
+                                        <div style="margin-top: 12px; padding: 10px; background: #e8f5e9; border-radius: 6px; border: 1px solid #4caf50;">
+                                            <p style="margin: 0; color: #2e7d32; font-size: 0.85rem; line-height: 1.5;">
+                                                <i class="fas fa-hand-pointer"></i>
+                                                <strong>Interactive:</strong> Drag the red box to adjust the disease region. Resize using corner handles.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Detected Region -->
+                                    <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; text-align: center;">
+                                        <h4 style="margin: 0 0 10px 0; color: #333;">Detected Region</h4>
+                                        <div style="background: white; border: 2px solid #e0e0e0; border-radius: 8px; padding: 10px; min-height: 300px; display: flex; align-items: center; justify-content: center;">
+                                            <canvas id="gridExtractedCanvas" style="max-width: 100%; max-height: 400px; border-radius: 4px;"></canvas>
+                                        </div>
+                                        <div style="background: white; border-radius: 6px; padding: 15px; margin-top: 15px; text-align: left;">
+                                            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e0e0e0;">
+                                                <span style="color: #666; font-weight: 500;">Grid Position:</span>
+                                                <span id="gridPosition" style="color: #333; font-weight: 600;">--</span>
+                                            </div>
+                                            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e0e0e0;">
+                                                <span style="color: #666; font-weight: 500;">Disease:</span>
+                                                <span id="gridDisease" style="color: #dc3545; font-weight: 600;">--</span>
+                                            </div>
+                                            <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+                                                <span style="color: #666; font-weight: 500;">Confidence:</span>
+                                                <span id="gridConfidence" style="color: #28a745; font-weight: 600;">--</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Disease Information Card -->
+                                <div id="diseaseInfoCard" class="hidden" style="margin-top: 25px; background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-left: 5px solid #dc3545;">
+                                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-notes-medical" style="color: white; font-size: 1.5rem;"></i>
+                                        </div>
+                                        <div>
+                                            <h3 style="margin: 0; color: #2d3748; font-size: 1.3rem;" id="diseaseInfoTitle">Disease Information</h3>
+                                            <p style="margin: 5px 0 0 0; color: #718096; font-size: 0.9rem;">Medical details and management guidelines</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- What it is -->
+                                    <div style="background: #f7fafc; border-radius: 8px; padding: 15px; margin-bottom: 15px; border-left: 3px solid #4299e1;">
+                                        <h4 style="margin: 0 0 10px 0; color: #2d3748; font-size: 1rem; display: flex; align-items: center; gap: 8px;">
+                                            <i class="fas fa-info-circle" style="color: #4299e1;"></i>
+                                            What it is
+                                        </h4>
+                                        <p id="diseaseDescription" style="margin: 0; color: #4a5568; font-size: 0.95rem; line-height: 1.6;">
+                                            --
+                                        </p>
+                                    </div>
+                                    
+                                    <!-- Main Causes -->
+                                    <div style="background: #fffaf0; border-radius: 8px; padding: 15px; margin-bottom: 15px; border-left: 3px solid #ed8936;">
+                                        <h4 style="margin: 0 0 10px 0; color: #2d3748; font-size: 1rem; display: flex; align-items: center; gap: 8px;">
+                                            <i class="fas fa-exclamation-triangle" style="color: #ed8936;"></i>
+                                            Main Causes
+                                        </h4>
+                                        <ul id="diseaseCauses" style="margin: 0; padding-left: 20px; color: #4a5568; font-size: 0.9rem; line-height: 1.8;">
+                                            <li>--</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <!-- How to Manage -->
+                                    <div style="background: #f0fff4; border-radius: 8px; padding: 15px; border-left: 3px solid #48bb78;">
+                                        <h4 style="margin: 0 0 10px 0; color: #2d3748; font-size: 1rem; display: flex; align-items: center; gap: 8px;">
+                                            <i class="fas fa-heartbeat" style="color: #48bb78;"></i>
+                                            How to Manage
+                                        </h4>
+                                        <ul id="diseaseManagement" style="margin: 0; padding-left: 20px; color: #4a5568; font-size: 0.9rem; line-height: 1.8;">
+                                            <li>--</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div style="margin-top: 15px; padding: 12px; background: #edf2f7; border-radius: 6px; display: flex; align-items: center; gap: 10px;">
+                                        <i class="fas fa-user-md" style="color: #4299e1; font-size: 1.2rem;"></i>
+                                        <p style="margin: 0; color: #2d3748; font-size: 0.9rem; line-height: 1.5;">
+                                            <strong>Important:</strong> This information is for educational purposes. Always consult with a qualified healthcare professional for proper diagnosis and treatment.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Heatmap Visualization Section -->
+                        <div class="results-card" style="margin-top: 20px;" id="heatmapSection">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                <h3><i class="fas fa-fire"></i> Explainability Heatmap</h3>
+                                <button class="btn-primary" onclick="loadHeatmapVisualization()" id="loadHeatmapBtn">
+                                    <i class="fas fa-eye"></i>
+                                    View Heatmap
+                                </button>
+                            </div>
+                            
+                            <div id="heatmapVisualizationContainer" class="hidden">
+                                <div style="background: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                                    <p style="margin: 0; color: #2e7d32; font-size: 0.95rem;">
+                                        <i class="fas fa-info-circle"></i>
+                                        <strong>Grad-CAM Visualization:</strong> Shows which regions of the image the AI model focused on to make its diagnosis.
+                                    </p>
+                                </div>
+                                
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                                    <!-- Original Image -->
+                                    <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; text-align: center;">
+                                        <h4 style="margin: 0 0 10px 0; color: #333;">Original</h4>
+                                        <div style="background: white; border: 2px solid #e0e0e0; border-radius: 8px; padding: 10px; min-height: 300px; display: flex; align-items: center; justify-content: center;">
+                                            <canvas id="heatmapOriginalCanvas" style="max-width: 100%; max-height: 400px; border-radius: 4px;"></canvas>
+                                        </div>
+                                        <p style="margin-top: 10px; color: #666; font-size: 0.9rem;">Original medical image</p>
+                                    </div>
+                                    
+                                    <!-- Heatmap -->
+                                    <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; text-align: center;">
+                                        <h4 style="margin: 0 0 10px 0; color: #333;">Heatmap</h4>
+                                        <div style="background: white; border: 2px solid #e0e0e0; border-radius: 8px; padding: 10px; min-height: 300px; display: flex; align-items: center; justify-content: center;">
+                                            <canvas id="heatmapAttentionCanvas" style="max-width: 100%; max-height: 400px; border-radius: 4px;"></canvas>
+                                        </div>
+                                        <p style="margin-top: 10px; color: #666; font-size: 0.9rem;">AI attention areas (Red = High, Blue = Low)</p>
+                                    </div>
+                                    
+                                    <!-- Overlay -->
+                                    <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; text-align: center;">
+                                        <h4 style="margin: 0 0 10px 0; color: #333;">Overlay</h4>
+                                        <div style="background: white; border: 2px solid #e0e0e0; border-radius: 8px; padding: 10px; min-height: 300px; display: flex; align-items: center; justify-content: center;">
+                                            <canvas id="heatmapOverlayCanvas" style="max-width: 100%; max-height: 400px; border-radius: 4px;"></canvas>
+                                        </div>
+                                        <p style="margin-top: 10px; color: #666; font-size: 0.9rem;">Combined visualization</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Heatmap Legend -->
+                                <div style="background: white; border-radius: 8px; padding: 20px; margin-top: 20px; border: 1px solid #e0e0e0;">
+                                    <h4 style="margin: 0 0 15px 0; color: #333; display: flex; align-items: center; gap: 8px;">
+                                        <i class="fas fa-palette"></i>
+                                        Understanding the Heatmap
+                                    </h4>
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div style="width: 30px; height: 30px; background: linear-gradient(to right, #ff0000, #ffff00); border-radius: 4px;"></div>
+                                            <span style="color: #666; font-size: 0.9rem;"><strong>Red/Yellow:</strong> High AI attention</span>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div style="width: 30px; height: 30px; background: linear-gradient(to right, #00ff00, #0000ff); border-radius: 4px;"></div>
+                                            <span style="color: #666; font-size: 0.9rem;"><strong>Green/Blue:</strong> Low AI attention</span>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div style="width: 30px; height: 30px; background: #c8c8c8; border-radius: 4px;"></div>
+                                            <span style="color: #666; font-size: 0.9rem;"><strong>Gray:</strong> Original tissue</span>
+                                        </div>
+                                    </div>
+                                    <p style="margin: 15px 0 0 0; color: #666; font-size: 0.85rem; font-style: italic;">
+                                        <i class="fas fa-lightbulb"></i>
+                                        The heatmap highlights regions where the AI model detected abnormalities. Warmer colors (red/yellow) indicate areas of high diagnostic importance.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Page -->
+                <div id="reportsPage" class="content-page">
+                    <div class="reports-header">
+                        <div>
+                            <h2>Medical Reports</h2>
+                            <p>Generated diagnostic reports from AI analysis</p>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn-outline" onclick="filterReports()">
+                                <i class="fas fa-filter"></i>
+                                Filter
+                            </button>
+                            <button class="btn-primary" onclick="exportAllReports()">
+                                <i class="fas fa-download"></i>
+                                Export All
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="reportsList" class="reports-list">
+                        <!-- Reports will be dynamically loaded here -->
+                        <div class="empty-state">
+                            <i class="fas fa-file-alt"></i>
+                            <p>No reports available</p>
+                            <p class="empty-hint">Upload and analyze scans to generate reports</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Page -->
+                <div id="adminPage" class="content-page">
+                    <div class="admin-tabs">
+                        <button class="tab-btn active" data-tab="users">
+                            <i class="fas fa-users"></i>
+                            User Management
+                        </button>
+                        <button class="tab-btn" data-tab="stats">
+                            <i class="fas fa-chart-bar"></i>
+                            System Statistics
+                        </button>
+                        <button class="tab-btn" data-tab="logs">
+                            <i class="fas fa-list"></i>
+                            Activity Logs
+                        </button>
+                    </div>
+                    
+                    <div class="tab-content">
+                        <div id="usersTab" class="tab-pane active">
+                            <div class="tab-header">
+                                <h3>User Management</h3>
+                                <button class="btn-primary" onclick="showAddUserModal()">
+                                    <i class="fas fa-plus"></i>
+                                    Add User
+                                </button>
+                            </div>
+                            <div class="users-table">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>User</th>
+                                            <th>Role</th>
+                                            <th>Status</th>
+                                            <th>Last Login</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTableBody">
+                                        <!-- Users will be dynamically loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div id="statsTab" class="tab-pane">
+                            <div class="stats-grid" id="statsGrid">
+                                <!-- Stats will be dynamically loaded here -->
+                            </div>
+                        </div>
+                        
+                        <div id="logsTab" class="tab-pane">
+                            <div class="logs-container" id="logsContainer">
+                                <!-- Activity logs will be dynamically loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Settings Page -->
+                <div id="profilePage" class="content-page">
+                    <div class="profile-container">
+                        <div class="profile-header">
+                            <h2>Profile Settings</h2>
+                            <p>Manage your account settings and preferences</p>
+                        </div>
+                        
+                        <div class="profile-content">
+                            <div class="profile-sidebar">
+                                <div class="profile-avatar-section">
+                                    <div class="profile-avatar-large" id="profileAvatarLarge">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <input type="file" id="profilePhotoInput" accept="image/*" style="display: none;">
+                                    <button class="btn-outline" onclick="document.getElementById('profilePhotoInput').click()">
+                                        <i class="fas fa-camera"></i>
+                                        Change Photo
+                                    </button>
+                                    <button class="btn-outline btn-remove-photo" id="removePhotoBtn" style="display: none;" onclick="removeProfilePhoto()">
+                                        <i class="fas fa-trash"></i>
+                                        Remove Photo
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="profile-main">
+                                <div class="profile-card">
+                                    <h3>Personal Information</h3>
+                                    <form class="profile-form">
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label>Full Name</label>
+                                                <input type="text" id="profileName" placeholder="Enter your name">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Email Address</label>
+                                                <input type="email" id="profileEmail" placeholder="Enter your email" readonly>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label>Role</label>
+                                                <input type="text" id="profileRole" readonly>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Phone Number</label>
+                                                <input type="tel" placeholder="Enter phone number">
+                                            </div>
+                                        </div>
+                                        
+                                        <button type="button" class="btn-primary" onclick="saveProfile()">
+                                            <i class="fas fa-save"></i>
+                                            Save Changes
+                                        </button>
+                                    </form>
+                                </div>
+                                
+                                <div class="profile-card">
+                                    <h3>Change Password</h3>
+                                    <form class="profile-form" id="changePasswordForm">
+                                        <div class="form-group">
+                                            <label>Current Password</label>
+                                            <input type="password" id="currentPassword" placeholder="Enter current password" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>New Password</label>
+                                            <input type="password" id="newPassword" placeholder="Enter new password" required minlength="6">
+                                            <small class="field-hint">Minimum 6 characters</small>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Confirm New Password</label>
+                                            <input type="password" id="confirmNewPassword" placeholder="Confirm new password" required>
+                                        </div>
+                                        
+                                        <button type="button" class="btn-primary" onclick="changePassword()">
+                                            <i class="fas fa-key"></i>
+                                            Update Password
+                                        </button>
+                                    </form>
+                                </div>
+                                
+                                <div class="profile-card">
+                                    <h3>Preferences</h3>
+                                    <div class="preference-item">
+                                        <div>
+                                            <div class="preference-title">Email Notifications</div>
+                                            <div class="preference-desc">Receive email updates about your scans</div>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="preference-item">
+                                        <div>
+                                            <div class="preference-title">Auto-generate Reports</div>
+                                            <div class="preference-desc">Automatically create PDF reports after analysis</div>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help Center Page -->
+                <div id="helpPage" class="content-page">
+                    <div class="help-center-wrapper">
+                        <!-- Hero Section -->
+                        <div class="help-hero-section">
+                            <div class="help-hero-content">
+                                <h1>How can we help you?</h1>
+                                <p>Find answers to common questions or contact our support team</p>
+                            </div>
+                        </div>
+
+                        <!-- Main Content -->
+                        <div class="help-main-content">
+                            <!-- FAQ Section -->
+                            <div class="help-section">
+                                <h2 class="help-section-title">
+                                    <i class="fas fa-question-circle"></i>
+                                    Frequently Asked Questions
+                                </h2>
+                                <div class="faq-accordion">
+                                    <div class="faq-item-accordion">
+                                        <div class="faq-question-btn">
+                                            <span>What file formats are supported for upload?</span>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </div>
+                                        <div class="faq-answer-content">
+                                            The system supports JPG, PNG for images and MP4, AVI, MOV for videos. Maximum file size is 100MB per file. For best results, use high-quality images with good lighting.
+                                        </div>
+                                    </div>
+
+                                    <div class="faq-item-accordion">
+                                        <div class="faq-question-btn">
+                                            <span>How accurate is the AI detection system?</span>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </div>
+                                        <div class="faq-answer-content">
+                                            Our YOLOv8m model achieves 92.4% accuracy on the Kvasir and Hyper-Kvasir datasets. However, all results should be reviewed by qualified medical professionals as the system is designed to assist, not replace, clinical judgment.
+                                        </div>
+                                    </div>
+
+                                    <div class="faq-item-accordion">
+                                        <div class="faq-question-btn">
+                                            <span>Can I process multiple images at once?</span>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </div>
+                                        <div class="faq-answer-content">
+                                            Yes, you can upload up to 5 files at once for batch processing. Each file will be analyzed individually, and you can generate separate reports for each scan or a combined report.
+                                        </div>
+                                    </div>
+
+                                    <div class="faq-item-accordion">
+                                        <div class="faq-question-btn">
+                                            <span>How long does the analysis take?</span>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </div>
+                                        <div class="faq-answer-content">
+                                            Average processing time is under 3 seconds per image. Video analysis time depends on the length and frame rate of the video. You'll receive real-time updates during the analysis process.
+                                        </div>
+                                    </div>
+
+                                    <div class="faq-item-accordion">
+                                        <div class="faq-question-btn">
+                                            <span>Is my patient data secure?</span>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </div>
+                                        <div class="faq-answer-content">
+                                            Yes, all data is encrypted both in transit and at rest. We are HIPAA compliant and follow strict security protocols. Access is controlled through role-based permissions, and all activities are logged for audit purposes.
+                                        </div>
+                                    </div>
+
+                                    <div class="faq-item-accordion">
+                                        <div class="faq-question-btn">
+                                            <span>How do I generate and download reports?</span>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </div>
+                                        <div class="faq-answer-content">
+                                            After analysis is complete, navigate to the Reports page. Select the scan you want to report on, click "Generate Report", and then use the "Download PDF" button to save the report to your device.
+                                        </div>
+                                    </div>
+
+                                    <div class="faq-item-accordion">
+                                        <div class="faq-question-btn">
+                                            <span>What diseases can the system detect?</span>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </div>
+                                        <div class="faq-answer-content">
+                                            The system can detect multiple GI conditions including Normal tissue, Polyps, Ulcerative Colitis, Esophagitis, Hemorrhoids, Crohn's Disease, Barrett's Esophagus, Gastric Ulcers, and Diverticulosis.
+                                        </div>
+                                    </div>
+
+                                    <div class="faq-item-accordion">
+                                        <div class="faq-question-btn">
+                                            <span>Can I access the system from multiple devices?</span>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </div>
+                                        <div class="faq-answer-content">
+                                            Yes, you can access your account from any device with a modern web browser. Your data is synchronized across all devices, and you can log in from multiple locations.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contact Support -->
+                            <div class="help-section">
+                                <div class="help-contact-banner" id="contactSupportBanner">
+                                    <!-- Contact info will be loaded dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Sign Up Modal -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create Account</h2>
+                <button class="modal-close" onclick="closeSignupModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="signupForm" class="signup-form">
+                <div class="form-group">
+                    <label for="signupName">Full Name *</label>
+                    <input type="text" id="signupName" required placeholder="Enter your full name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="signupEmail">Email Address *</label>
+                    <input type="email" id="signupEmail" required placeholder="Enter your email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="signupPassword">Password *</label>
+                    <div class="password-input">
+                        <input type="password" id="signupPassword" required placeholder="Create a password">
+                        <button type="button" class="toggle-password" onclick="toggleSignupPassword()">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signupConfirmPassword">Confirm Password *</label>
+                    <input type="password" id="signupConfirmPassword" required placeholder="Confirm your password">
+                </div>
+                
+                <div class="form-group">
+                    <label for="signupRole">Role *</label>
+                    <select id="signupRole" required>
+                        <option value="doctor">Doctor</option>
+                        <option value="technician">Technician</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-primary" id="signupBtn">
+                    <span class="btn-text">Create Account</span>
+                    <div class="spinner hidden"></div>
+                </button>
+                
+                <div class="form-footer">
+                    Already have an account? 
+                    <a href="#" onclick="closeSignupModal(); showLoginPage();">Login here</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TensorFlow.js for Real AI Model -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.11.0/dist/tf.min.js"></script>
+    
+    <!-- AI Model Loader -->
+    <script src="ai-model-loader.js"></script>
+    
+    <!-- Main Application Script -->
+    <script src="script.js?v=112"></script>
+    
+    <!-- Transformers.js for Hugging Face AI Models -->
+    <script type="module">
+        import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1';
+        env.allowLocalModels = false;
+        env.allowRemoteModels = true;
+        window.transformers = { pipeline, env };
+        console.log('✅ Transformers.js loaded');
+    </script>
+    
+    <!-- Hugging Face Kvasir Model Loader -->
+    <script src="hf-model-loader.js?v=1"></script>
+    
+    <!-- Initialize AI Models -->
+    <script>
+        // Initialize AI models when page loads
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('Page loaded, initializing AI models...');
+            
+            // Initialize Hugging Face Kvasir AI Model (primary)
+            setTimeout(async () => {
+                if (typeof initializeHFKvasirModel !== 'undefined') {
+                    await initializeHFKvasirModel();
+                } else {
+                    console.warn('Hugging Face model loader not found');
+                }
+            }, 1000);
+        });
+    </script>
+
+</body>
+</html>
